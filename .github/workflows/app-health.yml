@@ -6,7 +6,7 @@ name: App health
 on:
   push:
   schedule:
-    - cron: "30 9 * * *"
+    - cron: "30 */4 * * *"  # Community Cloud puts an app to sleep after 12 hours without a visit
   workflow_dispatch:
 
 permissions:

@@ -413,5 +413,5 @@ Four more workflows run next to it:
   dependencies change and every Monday. It fails only when a vulnerable package has a
   fixed version available.
 - `app-health.yml` opens the [live dashboard](https://nyc-tip-mlops.streamlit.app) in a
-  real browser after each push and once a day (waking it if it was asleep) and fails if
+  real browser after each push and every 4 hours (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if
   the app shows an error.
