@@ -6,7 +6,7 @@ name: App health
 on:
   push:
   schedule:
-    - cron: "30 */4 * * *"  # Community Cloud puts an app to sleep after 12 hours without a visit
+    - cron: "30 * * * *"  # hourly: Streamlit sleeps after 12 h without a visit, and GitHub drops most scheduled runs (every-4-hours fired once in 25 h)
   workflow_dispatch:
 
 permissions:

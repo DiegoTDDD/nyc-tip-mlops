@@ -13,3 +13,8 @@ Streamlit app of the portfolio was asleep.
 
 ## Acceptance
 - The next scheduled runs pass and the app opens without the sleep screen.
+
+## Update 2026-12-01
+Every 4 hours was not enough: GitHub fired the scheduled run once in the 25 hours after the change
+(the rest were dropped or delayed under load). The schedule is now hourly, so enough runs survive
+to visit the app within 12 hours.
