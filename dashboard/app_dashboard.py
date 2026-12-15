@@ -43,7 +43,6 @@ except Exception:
 
 st.set_page_config(
     page_title="NYC Taxi High-Tip · MLOps",
-    page_icon="🚕",
     layout="wide",
 )
 
@@ -184,7 +183,7 @@ def load_local_model(stamp: tuple = ()):
 # --------------------------------------------------------------------------
 # Header
 # --------------------------------------------------------------------------
-st.title("🚕 NYC Taxi High-Tip Classifier")
+st.title("NYC Taxi High-Tip Classifier")
 st.caption(
     "An end-to-end MLOps system: versioned training (MLflow), model registry "
     "with automatic promotion, a FastAPI serving layer, and data-drift "
@@ -235,6 +234,10 @@ else:
         if col in show:
             show[col] = show[col].map(lambda v: f"{v:.4f}" if pd.notna(v) else None)
     show = show.astype(object).where(show.notna(), "—").astype(str)
+    show = show.rename(columns={
+        "version": "Version", "trained_on": "Trained on", "evaluated_on": "Evaluated on",
+        "eval_auc": "AUC", "champion_eval_auc": "Champion AUC", "gain_ci": "AUC gain, 95% CI",
+        "val_auc": "Validation AUC", "promoted": "Promoted", "champion": "Champion"})
     st.dataframe(show, width="stretch", hide_index=True)
     if "reason" in history.columns and pd.notna(history.iloc[-1].get("reason")):
         last = history.iloc[-1]
@@ -247,12 +250,12 @@ if not perf.empty:
     st.caption("Tips are recorded with the card payment, so every month TLC publishes labels for "
                f"that month's trips. Below an AUC of {AUC_FLOOR:.2f} the monthly job opens an alert.")
     if len(perf) >= 2:  # a line needs two months; one month is shown in the table only
-        chart = perf.set_index("month")[["auc"]].assign(floor=AUC_FLOOR)
+        chart = perf.set_index("month")[["auc"]].rename(columns={"auc": "AUC"}).assign(Floor=AUC_FLOOR)
         st.line_chart(chart, height=220)
-    table = perf.rename(columns={"champion_version": "champion", "rows": "trips",
-                                 "high_tip_rate": "high-tip share"})
-    table["trips"] = table["trips"].map("{:,}".format)
-    table["status"] = table["below_floor"].map({True: "alert", False: "ok"})
+    table = perf.rename(columns={"month": "Month", "champion_version": "Champion", "rows": "Trips",
+                                 "auc": "AUC", "high_tip_rate": "High-tip share"})
+    table["Trips"] = table["Trips"].map("{:,}".format)
+    table["Status"] = table["below_floor"].map({True: "alert", False: "ok"})
     st.dataframe(table.drop(columns=["below_floor"]), width="stretch", hide_index=True)
 
 # --------------------------------------------------------------------------
@@ -272,19 +275,19 @@ else:
     d3.metric("Drift share", f"{share:.1%}" if share is not None else "n/a")
 
     if drift.get("retrain_recommended"):
-        st.error("⚠️ Retrain recommended — drift share crossed the threshold.")
+        st.error("Retrain recommended: drift share crossed the threshold.")
     else:
-        st.success("✓ No retrain needed — drift is below the action threshold.")
+        st.success("No retrain needed: drift is below the action threshold.")
 
     per = drift.get("per_column", {})
     if per:
-        rows = [{"column": c, "drift_score": v.get("drift_score"),
-                 "threshold": v.get("threshold"),
-                 "status": "DRIFT" if v.get("drifted") else "ok"}
+        rows = [{"Column": c, "Drift score": v.get("drift_score"),
+                 "Threshold": v.get("threshold"),
+                 "Status": "drift" if v.get("drifted") else "ok"}
                 for c, v in per.items()]
-        dfp = pd.DataFrame(rows).sort_values("drift_score", ascending=False)
+        dfp = pd.DataFrame(rows).sort_values("Drift score", ascending=False)
         st.dataframe(
-            dfp.style.format({"drift_score": "{:.4f}", "threshold": "{:.2f}"}),
+            dfp.style.format({"Drift score": "{:.4f}", "Threshold": "{:.2f}"}),
             width="stretch", hide_index=True,
         )
 
