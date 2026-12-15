@@ -19,6 +19,7 @@ import json
 import logging
 import os
 import shutil
+from typing import Any
 
 import mlflow
 from mlflow.tracking import MlflowClient
@@ -54,13 +55,17 @@ def main() -> None:
     log.info(f"  saved model -> {model_dst}")
 
     # 2) Zone encodings (downloaded from the champion run).
+    if champ.run_id is None:
+        raise RuntimeError("the champion version has no source run")
     enc_path = client.download_artifacts(champ.run_id, "zone_encodings.json")
     shutil.copy(enc_path, os.path.join(OUT_DIR, "zone_encodings.json"))
     log.info("  saved zone_encodings.json")
 
     # 3) Registry history table (all versions + their validation metrics).
-    history = []
+    history: list[dict[str, Any]] = []
     for mv in client.search_model_versions(f"name='{REGISTERED_MODEL_NAME}'"):
+        if mv.run_id is None:
+            raise RuntimeError(f"model version {mv.version} has no source run")
         run = client.get_run(mv.run_id)
         m = run.data.metrics
         history.append({

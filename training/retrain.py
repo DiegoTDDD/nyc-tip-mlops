@@ -40,7 +40,13 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "training"))
 from train_v2 import GRID, score, search, stratified_sample  # noqa: E402
 
-from nyc_tip.features import BASE_FEATURES, TARGET, ZoneEncodings, clean_trips, model_frame  # noqa: E402
+from nyc_tip.features import (  # noqa: E402
+    BASE_FEATURES,
+    TARGET,
+    ZoneEncodings,
+    clean_trips,
+    model_frame,
+)
 from nyc_tip.promotion import decide  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -151,6 +157,10 @@ def run_loop(train: pd.DataFrame, evaluation: pd.DataFrame, train_month: str, ev
     p_new = score(result.model, result.encodings, evaluation)
     decision = decide(evaluation[TARGET], p_new, p_champ, evaluation, rounds=rounds)
     log.info("challenger trained on %s: %s", train_month, decision.reason)
+    champ_auc_eval = decision.champion_auc
+    ci_low, ci_high = decision.gain_ci_low, decision.gain_ci_high
+    if champ_auc_eval is None or ci_low is None or ci_high is None:
+        raise RuntimeError("the comparison needs the champion's scores, and a champion was loaded")
 
     history = _read(bundle / "registry_history.json")
     new_version = max((int(r["version"]) for r in history), default=champ_version) + 1
@@ -162,8 +172,8 @@ def run_loop(train: pd.DataFrame, evaluation: pd.DataFrame, train_month: str, ev
         "evaluated_on": eval_month,
         "eval_auc": round(decision.challenger_auc, 4),
         "champion_version": champ_version,
-        "champion_eval_auc": round(decision.champion_auc, 4),
-        "gain_ci": [round(decision.gain_ci_low, 4), round(decision.gain_ci_high, 4)],
+        "champion_eval_auc": round(champ_auc_eval, 4),
+        "gain_ci": [round(ci_low, 4), round(ci_high, 4)],
         "eval_rows": decision.rows,
         "eval_fingerprint": decision.fingerprint,
         "val_auc": round(result.metrics["val_auc"], 4),

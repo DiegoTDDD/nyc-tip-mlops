@@ -114,6 +114,8 @@ def champion_model(client: MlflowClient) -> tuple[XGBClassifier, ZoneEncodings] 
     except MlflowException:
         return None
     model = mlflow.xgboost.load_model(f"models:/{REGISTERED_MODEL_NAME}@{CHAMPION_ALIAS}")
+    if champ.run_id is None:
+        raise RuntimeError("the champion version has no source run")
     encodings = ZoneEncodings.load(client.download_artifacts(champ.run_id, "zone_encodings.json"))
     return model, encodings
 
@@ -262,6 +264,7 @@ def run(
         metrics["holdout_auc"] = decision.challenger_auc
         if decision.champion_auc is not None:
             metrics["champion_holdout_auc"] = decision.champion_auc
+        if decision.gain_ci_low is not None and decision.gain_ci_high is not None:
             metrics["holdout_gain_ci_low"] = decision.gain_ci_low
             metrics["holdout_gain_ci_high"] = decision.gain_ci_high
         mlflow.log_metrics(metrics)

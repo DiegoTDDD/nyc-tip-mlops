@@ -128,11 +128,13 @@ def _to_local(uri: str) -> str | None:
 
 def _load_from_local_mlruns(client: MlflowClient, mv: ModelVersion) -> tuple[Any, str]:
     """Fallback used when the paths stored in mlflow.db do not exist here."""
-    source = mv.source
+    source, run_id = mv.source, mv.run_id
+    if source is None or run_id is None:
+        raise RuntimeError(f"model version {mv.version} has no source or run")
     if source.startswith("models:/m-"):
         source = client.get_logged_model(source.split("/")[-1]).artifact_location
     model_dir = _to_local(source)
-    run_dir = _to_local(client.get_run(mv.run_id).info.artifact_uri)
+    run_dir = _to_local(client.get_run(run_id).info.artifact_uri)
     if model_dir is None or run_dir is None:
         raise RuntimeError(
             f"model artifacts not found under {MLRUNS_DIR!r} (registry points at {mv.source!r})"
@@ -171,6 +173,8 @@ def _load_from_mlflow() -> None:
     client = MlflowClient()
 
     mv = client.get_model_version_by_alias(REGISTERED_MODEL_NAME, CHAMPION_ALIAS)
+    if mv.run_id is None:
+        raise RuntimeError("the champion version has no source run")
     model_uri = f"models:/{REGISTERED_MODEL_NAME}@{CHAMPION_ALIAS}"
     try:
         # The native XGBoost model, not the pyfunc wrapper: pyfunc.predict() returns

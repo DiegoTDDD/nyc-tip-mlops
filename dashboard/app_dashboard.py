@@ -25,6 +25,7 @@ import os
 import sys
 from datetime import datetime, time
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import streamlit as st
@@ -37,7 +38,7 @@ from nyc_tip.features import ZoneEncodings, trip_features  # noqa: E402
 try:
     import requests
 except Exception:
-    requests = None
+    requests = None  # type: ignore[assignment]
 
 
 st.set_page_config(
@@ -321,7 +322,7 @@ if submitted:
         # Try the FastAPI service first.
         if requests is not None:
             try:
-                payload = {
+                payload: dict[str, Any] = {
                     "trip_distance": dist,
                     "pickup_datetime": pickup_dt.isoformat(),
                     "dropoff_datetime": dropoff_dt.isoformat(),
