@@ -393,7 +393,7 @@ The suite trains two small models into a temporary MLflow store, so it needs the
 
 `.github/workflows/ci.yml` defines three jobs:
 
-- **test** — `ruff` (type hints required in `nyc_tip/`, `training/`, `serving/` and `monitoring/`, and no `print` there) and the 42 tests, on every push and pull request.
+- **test** — `ruff` (type hints required in `nyc_tip/`, `training/`, `serving/` and `monitoring/`, and no `print` there) and the 46 tests (the operations dashboard rendered headless among them), on every push and pull request.
 - **pinned** — installs exactly `requirements.txt` (the documented versions), runs
   `pip check`, trains on the sample data, starts the API and calls `/health` and
   `/predict` (the answer must be a probability strictly between 0 and 1). This is what proves a dependency bump (for example MLflow)
