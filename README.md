@@ -17,15 +17,20 @@
 
 ## Results
 
+<!-- REGISTRY:START -->
 | | |
 |---|---|
-| Champion | `nyc_tip_classifier` v3 (XGBoost), trained on August 2026, promoted by the monthly loop |
-| AUC on September 2026 | **0.625** against 0.615 for v2 (trained on January 2024), same 500,000 trips; gain interval [+0.008, +0.011] |
+| Champion | `nyc_tip_classifier` v3 (XGBoost), trained on August 2026 |
+| Last monthly decision (2026-11-27) | Challenger v3 (trained on August 2026): AUC **0.625** against 0.615 for v2 on the same 500,000 September 2026 trips; gain interval [+0.008, +0.011], promoted |
+<!-- REGISTRY:END -->
+
+| | |
+|---|---|
 | Why modest | The honest ceiling without label leakage; see [ADR 0001](docs/adr/0001-no-label-leakage.md) |
 | Promotion rule | Same out-of-time month for both models; promoted only if the 95% paired-bootstrap interval of the gain is above zero ([ADR 0006](docs/adr/0006-promotion-on-a-shared-out-of-time-month.md)) |
 | Monthly loop | Newest TLC month found, champion's AUC recorded, challenger trained on the month before, decision committed, alert under AUC 0.60 ([ADR 0007](docs/adr/0007-monthly-retrain-loop.md)) |
 | Drift, Jan 2024 to Jan 2025 | Model features stable; `payment_type` drifted ("unknown" share 4% to 13%) |
-| Tests | 42: the feature code, the training-vs-API feature check, the promotion rule and its bootstrap, the monthly loop, reproducible training, a real MLflow registry, serving from the committed bundle, every API endpoint and the API key |
+| Tests | 50: the feature code, the training-vs-API feature check, the promotion rule and its bootstrap, the monthly loop, reproducible training, a real MLflow registry, serving from the committed bundle, every API endpoint, the API key and the README block the retrain writes |
 | CI | Lint, tests, an exact-versions install and API call, the Docker Compose stack, a monthly retrain on real data, a Windows run, a security audit and a live-app check |
 
 The project's value is the engineering around the model, not the score: tipping is hard to predict from trip data, and the leakage-free framing keeps AUC modest on purpose.
@@ -393,7 +398,7 @@ The suite trains two small models into a temporary MLflow store, so it needs the
 
 `.github/workflows/ci.yml` defines three jobs:
 
-- **test** — `ruff` (type hints required in `nyc_tip/`, `training/`, `serving/` and `monitoring/`, and no `print` there) and the 46 tests (the operations dashboard rendered headless among them), on every push and pull request.
+- **test** — `ruff` (type hints required in `nyc_tip/`, `training/`, `serving/` and `monitoring/`, and no `print` there) and the 50 tests (the operations dashboard rendered headless among them), on every push and pull request.
 - **pinned** — installs exactly `requirements.txt` (the documented versions), runs
   `pip check`, trains on the sample data, starts the API and calls `/health` and
   `/predict` (the answer must be a probability strictly between 0 and 1). This is what proves a dependency bump (for example MLflow)

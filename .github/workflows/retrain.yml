@@ -58,11 +58,14 @@ jobs:
           print(f"v{version} predicts {p:.4f}")
           PY
 
+      - name: Write the decision into the README
+        run: python training/readme_registry.py
+
       - name: Commit the decision and the histories
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add serving_model monitoring/performance_history.json
+          git add serving_model monitoring/performance_history.json README.md
           git commit -m "Monthly retrain: evaluated on ${{ steps.loop.outputs.eval_month }}, challenger v${{ steps.loop.outputs.version }} ${{ steps.loop.outputs.promoted == 'true' && 'promoted' || 'not promoted' }}" || exit 0
           git pull --rebase --quiet origin main
           git push origin HEAD:main
